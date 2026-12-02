@@ -1,0 +1,26 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+TestResults/
+coverage/
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+secrets.json
+
+# Logs and OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
+src/Rastro.API/appsettings.Development.json
