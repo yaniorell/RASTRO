@@ -1,0 +1,129 @@
+/* ==========================================================================
+   RASTRO · Design tokens
+   Única fuente de verdad para colores, tipografía, radios, sombras y movimiento.
+   Regla: ningún componente usa códigos hex; siempre tokens o clases Tailwind
+   generadas a partir de estos tokens (ver @theme en index.css).
+   ========================================================================== */
+
+:root {
+  /* ---- 1. Paleta primitiva (colores "crudos" con nombre propio) ---------- */
+  --bosque-950: #12271e;
+  --bosque-900: #183428;
+  --bosque-800: #1e3f31;
+  --bosque-700: #244c3b; /* Verde bosque (marca) */
+  --bosque-600: #2f5e4a;
+
+  --salvia-700: #4e6b52; /* salvia apta para texto (5.3:1 sobre marfil) */
+  --salvia-500: #78977b; /* Verde salvia (marca) — solo relleno/decoración */
+  --salvia-300: #b3c6b2;
+
+  --marfil-50: #fbfaf5;
+  --marfil-100: #f5f3ea; /* Marfil natural (marca) */
+  --marfil-200: #ece8d9;
+
+  --arena-800: #7a5a2e; /* arena apta para texto (5.6:1 sobre marfil) */
+  --arena-400: #d9b98c; /* Arena (marca) — relleno/acentos */
+  --arena-200: #eedcc0;
+
+  --carbon-900: #29342f; /* Carbón vegetal (marca) */
+  --carbon-600: #5a655f;
+  --carbon-400: #8b948f;
+
+  --niebla-200: #e5eae3; /* Verde niebla (marca) */
+  --niebla-300: #d3dbd1;
+
+  /* Complementarios */
+  --oxido-600: #a4462a; /* terracota óxido: alertas / peligro */
+  --oxido-100: #f6e2d9;
+  --rio-600: #2c6585; /* azul río: información */
+  --rio-100: #dde9ef;
+  --ambar-600: #8a6212; /* advertencias (texto) */
+  --ambar-100: #f5e7c6;
+
+  /* ---- 2. Tokens semánticos (lo que usan los componentes) --------------- */
+  --background: var(--marfil-100);
+  --foreground: var(--carbon-900);
+
+  --surface: var(--marfil-50); /* tarjetas, paneles */
+  --surface-sunken: var(--niebla-200); /* zonas hundidas, tracks */
+  --surface-inverse: var(--bosque-800); /* bloques oscuros, sidebar */
+  --on-inverse: var(--marfil-100);
+  --on-inverse-muted: var(--salvia-300);
+
+  --muted: var(--niebla-200);
+  --muted-foreground: var(--carbon-600);
+
+  --primary: var(--bosque-700);
+  --primary-hover: var(--bosque-800);
+  --primary-foreground: var(--marfil-100);
+
+  --secondary: var(--niebla-200);
+  --secondary-hover: var(--niebla-300);
+  --secondary-foreground: var(--bosque-800);
+
+  --accent: var(--arena-400);
+  --accent-soft: var(--arena-200);
+  --accent-foreground: var(--carbon-900);
+  --accent-text: var(--arena-800);
+
+  --leaf: var(--salvia-500);
+  --leaf-text: var(--salvia-700);
+
+  --danger: var(--oxido-600);
+  --danger-soft: var(--oxido-100);
+  --warning: var(--ambar-600);
+  --warning-soft: var(--ambar-100);
+  --info: var(--rio-600);
+  --info-soft: var(--rio-100);
+  --success: var(--salvia-700);
+  --success-soft: var(--niebla-200);
+
+  --border: var(--niebla-300);
+  --border-strong: var(--salvia-300);
+  --input: var(--niebla-300);
+  --ring: var(--bosque-600);
+
+  /* ---- Gráficos (validados con el script de la skill dataviz sobre marfil-50:
+     croma ≥ 0.10, ΔE daltonismo 9.8, contraste ≥ 3:1). Orden fijo, no se ciclan. */
+  --chart-1: #2b7d55; /* serie principal (bosque vivo) */
+  --chart-2: #c0842a; /* serie secundaria (arena tostada) */
+  --chart-grid: var(--niebla-300);
+  --chart-axis: var(--carbon-600);
+
+  /* ---- 3. Tipografía ---------------------------------------------------- */
+  --font-display: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* ---- 4. Radios por jerarquía (no uno solo para todo) ------------------ */
+  --radius-xs: 4px; /* checkbox, chips pequeños */
+  --radius-sm: 8px; /* inputs, botones */
+  --radius-md: 12px; /* menús, popovers */
+  --radius-lg: 20px; /* tarjetas */
+  --radius-xl: 32px; /* bloques editoriales / hero */
+
+  /* ---- 5. Sombras tintadas en verde (no gris neutro) -------------------- */
+  --shadow-xs: 0 1px 2px rgb(24 52 40 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(24 52 40 / 0.05), 0 2px 6px rgb(24 52 40 / 0.05);
+  --shadow-md: 0 2px 4px rgb(24 52 40 / 0.05), 0 8px 24px -6px rgb(24 52 40 / 0.12);
+  --shadow-lg: 0 4px 8px rgb(24 52 40 / 0.05), 0 24px 48px -12px rgb(24 52 40 / 0.22);
+
+  /* ---- 6. Movimiento --------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
+
+  /* ---- 7. Layout ------------------------------------------------------- */
+  --sidebar-width: 264px;
+  --sidebar-width-collapsed: 76px;
+  --topbar-height: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
