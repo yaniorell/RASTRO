@@ -13,6 +13,9 @@ public sealed class OrganizationsModule : IModuleInstaller
     {
         services.AddScoped<IOrganizationsService, OrganizationsService>();
         services.AddScoped<INeedsService, NeedsService>();
+        services.AddScoped<IPublicationsService, PublicationsService>();
+        services.AddScoped<ICampaignsService, CampaignsService>();
+        services.AddScoped<IDonationChannelsService, DonationChannelsService>();
     }
 }
 
