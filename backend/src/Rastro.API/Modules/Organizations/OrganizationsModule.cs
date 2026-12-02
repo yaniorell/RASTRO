@@ -1,3 +1,4 @@
+﻿using Rastro.API.Modules.Organizations.Services;
 using Rastro.API.Shared.Interfaces;
 
 namespace Rastro.API.Modules.Organizations;
@@ -10,6 +11,6 @@ public sealed class OrganizationsModule : IModuleInstaller
 {
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
-        // Module services will be registered here by the Organizations owner.
+        services.AddScoped<IOrganizationsService, OrganizationsService>();
     }
 }
