@@ -1,4 +1,4 @@
-import { Building2 } from 'lucide-react'
+import { Building2, Settings2 } from 'lucide-react'
 import type { ModuleDefinition } from '@/types/module'
 
 /*
@@ -21,13 +21,30 @@ const organizacionesModule: ModuleDefinition = {
       title: 'Organizaciones',
       component: () => import('./pages/OrganizacionesPage'),
     },
+    {
+      // Ruta estática: React Router la prefiere sobre ':id'.
+      path: 'gestion',
+      title: 'Gestionar mi organización',
+      component: () => import('./pages/GestionOrganizacionPage'),
+    },
+    {
+      path: ':id',
+      title: 'Perfil de la organización',
+      component: () => import('./pages/OrganizacionDetallePage'),
+    },
   ],
   nav: [
     {
+      // Directorio de datos públicos: lo ven todos los usuarios.
       label: 'Organizaciones',
       to: '/dashboard/organizaciones',
       icon: Building2,
-      roles: ['administradorPlataforma', 'administradorOrganizacion'],
+    },
+    {
+      label: 'Mi organización',
+      to: '/dashboard/organizaciones/gestion',
+      icon: Settings2,
+      roles: ['administradorOrganizacion'],
     },
   ],
 }
