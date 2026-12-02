@@ -12,5 +12,7 @@ public sealed class OrganizationsModule : IModuleInstaller
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IOrganizationsService, OrganizationsService>();
+        services.AddScoped<INeedsService, NeedsService>();
     }
 }
+
