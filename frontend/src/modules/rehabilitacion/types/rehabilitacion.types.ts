@@ -37,6 +37,8 @@ export interface ProcesoRehabilitacion {
   observacion: string
 }
 
+export type NuevoProcesoRehabilitacion = Omit<ProcesoRehabilitacion, 'idProceso'>
+
 export interface DestinoFinal {
   idDestino: number
   idAnimal: number
@@ -48,6 +50,8 @@ export interface DestinoFinal {
   observacion: string
 }
 
+export type NuevoDestinoFinal = Omit<DestinoFinal, 'idDestino'>
+
 export interface UsuarioPermiso {
   idUsuario: number
   nombre: string
@@ -56,3 +60,5 @@ export interface UsuarioPermiso {
   rol: 'Administrador de plataforma' | 'Administrador de organización' | 'Veterinario' | 'Cuidador'
   activo: boolean
 }
+
+export type NuevoUsuarioPermiso = Omit<UsuarioPermiso, 'idUsuario'>
