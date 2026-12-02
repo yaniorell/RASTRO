@@ -8,10 +8,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import type { Organizacion } from '@/types/domain'
+import type { OrganizacionSesion } from '@/types/auth'
 
 interface OrgSwitcherProps {
-  organizations: Organizacion[]
+  organizations: OrganizacionSesion[]
   activeId: number
   onChange: (id: number) => void
 }

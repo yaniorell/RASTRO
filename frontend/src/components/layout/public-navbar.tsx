@@ -48,7 +48,7 @@ export function PublicNavbar() {
 
         <div className="hidden items-center gap-2 lg:flex">
           <Button asChild variant="ghost" size="sm">
-            <Link to="/dashboard">Panel de gestión</Link>
+            <Link to="/login">Panel de gestión</Link>
           </Button>
           <Button asChild size="sm">
             <a href="/#participa">Reportar un animal</a>
@@ -103,7 +103,7 @@ export function PublicNavbar() {
                   </a>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link to="/dashboard">Panel de gestión</Link>
+                  <Link to="/login">Panel de gestión</Link>
                 </Button>
               </div>
             </DialogPrimitive.Content>

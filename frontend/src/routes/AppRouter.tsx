@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { LoadingState } from '@/components/ui/loading-state'
 import { modules } from './moduleRegistry'
+import { RequireAuth } from './RequireAuth'
 
 /**
  * Convierte un import dinámico en una ruta perezosa de React Router.
@@ -30,15 +31,24 @@ const router = createBrowserRouter([
         children: [{ path: '/', lazy: lazyPage(() => import('@/pages/public/HomePage')) }],
       },
       {
-        path: '/dashboard',
-        lazy: lazyPage(() => import('@/layouts/DashboardLayout')),
+        path: '/login',
+        lazy: lazyPage(() => import('@/pages/auth/LoginPage')),
+      },
+      {
+        element: <RequireAuth />,
         children: [
-          { index: true, lazy: lazyPage(() => import('@/pages/dashboard/DashboardHome')) },
           {
-            path: 'componentes',
-            lazy: lazyPage(() => import('@/pages/dashboard/ComponentsGuidePage')),
+            path: '/dashboard',
+            lazy: lazyPage(() => import('@/layouts/DashboardLayout')),
+            children: [
+              { index: true, lazy: lazyPage(() => import('@/pages/dashboard/DashboardHome')) },
+              {
+                path: 'componentes',
+                lazy: lazyPage(() => import('@/pages/dashboard/ComponentsGuidePage')),
+              },
+              ...moduleRoutes,
+            ],
           },
-          ...moduleRoutes,
         ],
       },
       { path: '*', element: <NotFoundPage /> },

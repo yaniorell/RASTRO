@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Menu } from 'lucide-react'
 import { SearchBar } from '@/components/ui/search-bar'
 import { toast } from '@/hooks/use-toast'
-import type { Organizacion, Usuario } from '@/types/domain'
+import type { OrganizacionSesion, UsuarioSesion } from '@/types/auth'
 import type { DemoNotification } from '@/services/demo/session'
 import { DashboardBreadcrumbs } from './dashboard-breadcrumbs'
 import { NotificationsMenu } from './notifications-menu'
@@ -10,10 +10,11 @@ import { OrgSwitcher } from './org-switcher'
 import { UserMenu } from './user-menu'
 
 interface TopbarProps {
-  user: Usuario
-  organizations: Organizacion[]
-  activeOrgId: number
+  user: UsuarioSesion
+  organizations: OrganizacionSesion[]
+  activeOrgId: number | null
   onOrgChange: (id: number) => void
+  onLogout: () => void
   notifications: DemoNotification[]
   onOpenMobileNav: () => void
 }
@@ -23,6 +24,7 @@ export function Topbar({
   organizations,
   activeOrgId,
   onOrgChange,
+  onLogout,
   notifications,
   onOpenMobileNav,
 }: TopbarProps) {
@@ -64,13 +66,15 @@ export function Topbar({
           <Menu className="size-5" aria-hidden="true" />
         </button>
 
-        <div className="hidden md:block">
-          <OrgSwitcher
-            organizations={organizations}
-            activeId={activeOrgId}
-            onChange={onOrgChange}
-          />
-        </div>
+        {organizations.length > 0 && activeOrgId !== null && (
+          <div className="hidden md:block">
+            <OrgSwitcher
+              organizations={organizations}
+              activeId={activeOrgId}
+              onChange={onOrgChange}
+            />
+          </div>
+        )}
 
         <form ref={searchRef} onSubmit={onSearch} className="mx-auto w-full max-w-md">
           <SearchBar
@@ -84,7 +88,7 @@ export function Topbar({
 
         <div className="flex items-center gap-1">
           <NotificationsMenu items={notifications} />
-          <UserMenu user={user} />
+          <UserMenu user={user} onLogout={onLogout} />
         </div>
       </div>
       <div className="hidden border-t border-border/60 px-4 py-2 sm:px-6 md:block lg:px-8">
