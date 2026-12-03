@@ -51,14 +51,3 @@ export interface DestinoFinal {
 }
 
 export type NuevoDestinoFinal = Omit<DestinoFinal, 'idDestino'>
-
-export interface UsuarioPermiso {
-  idUsuario: number
-  nombre: string
-  correo: string
-  organizacion: string
-  rol: 'Administrador de plataforma' | 'Administrador de organización' | 'Veterinario' | 'Cuidador'
-  activo: boolean
-}
-
-export type NuevoUsuarioPermiso = Omit<UsuarioPermiso, 'idUsuario'>

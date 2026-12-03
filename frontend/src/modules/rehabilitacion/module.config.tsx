@@ -22,7 +22,7 @@ const rehabilitacionModule: ModuleDefinition = {
     },
     {
       path: 'usuarios',
-      title: 'Usuarios y permisos',
+      title: 'Mi acceso y permisos',
       component: () => import('./pages/UsuariosPermisosPage'),
     },
   ],
@@ -33,11 +33,10 @@ const rehabilitacionModule: ModuleDefinition = {
       icon: Trees,
     },
     {
-      label: 'Usuarios y permisos',
+      label: 'Mi acceso y permisos',
       to: '/dashboard/rehabilitacion/usuarios',
       icon: ShieldCheck,
       group: 'sistema',
-      roles: ['administradorPlataforma', 'administradorOrganizacion'],
     },
   ],
 }

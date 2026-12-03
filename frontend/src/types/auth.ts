@@ -30,6 +30,12 @@ export interface LoginRequest {
   idOrganizacion: number | null
 }
 
+export interface RegisterRequest {
+  nombre: string
+  correo: string
+  password: string
+}
+
 export interface LoginResponse extends Sesion {
   tokenType: string
 }

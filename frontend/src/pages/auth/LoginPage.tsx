@@ -124,6 +124,12 @@ export default function LoginPage() {
                 <LogIn aria-hidden="true" />
                 Entrar
               </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                ¿Aún no tienes cuenta?{' '}
+                <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+                  Regístrate
+                </Link>
+              </p>
             </form>
           </CardContent>
         </Card>

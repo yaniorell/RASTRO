@@ -35,6 +35,10 @@ const router = createBrowserRouter([
         lazy: lazyPage(() => import('@/pages/auth/LoginPage')),
       },
       {
+        path: '/register',
+        lazy: lazyPage(() => import('@/pages/auth/RegisterPage')),
+      },
+      {
         element: <RequireAuth />,
         children: [
           {
