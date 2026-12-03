@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { Eye } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Notification } from '@/components/ui/notification'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { demoUser } from '@/services/demo/session'
+import type { UsuarioSesion } from '@/types/auth'
 import { CampanasGestion } from '../components/gestion/campanas-gestion'
 import { CanalesGestion } from '../components/gestion/canales-gestion'
 import { NecesidadesGestion } from '../components/gestion/necesidades-gestion'
@@ -16,8 +16,8 @@ const BASE = '/dashboard/organizaciones'
 
 /** Panel del administrador de organización: contenido que se muestra en el perfil público. */
 export default function GestionOrganizacionPage() {
-  // Sesión del frontend: hoy es la simulada de services/demo/session.ts (módulo 5).
-  const usuario = demoUser
+  // Usuario de la sesión real (lo entrega DashboardLayout por el contexto del Outlet).
+  const { user: usuario } = useOutletContext<{ user: UsuarioSesion }>()
   const idOrganizacion = usuario.idOrganizacion
 
   // Se activa la primera vez que alguna pestaña recibe un 401 de la API.

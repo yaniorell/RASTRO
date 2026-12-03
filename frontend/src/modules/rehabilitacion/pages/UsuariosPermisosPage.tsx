@@ -1,112 +1,108 @@
-import { useMemo, useState } from 'react'
-import { Plus, Search } from 'lucide-react'
+import { getSession } from '@/services/auth/session'
+import type { OrganizacionSesion } from '@/types/auth'
+import { ROL_LABEL, type EstadoRevision } from '@/types/domain'
 import { PageHeader } from '@/components/shared/page-header'
-import { SampleDataBadge } from '@/components/shared/sample-data-badge'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
-import { Input } from '@/components/ui/input'
-import { toast } from '@/hooks/use-toast'
-import { rehabilitacionService } from '../services/rehabilitacion.service'
-import type { UsuarioPermiso } from '../types/rehabilitacion.types'
+
+const estadoOrganizacion: Record<EstadoRevision, string> = {
+  pendiente: 'Pendiente',
+  aprobada: 'Aprobada',
+  rechazada: 'Rechazada',
+}
 
 export default function UsuariosPermisosPage() {
-  const usuarios = rehabilitacionService.listarUsuariosDemo()
-  const [busqueda, setBusqueda] = useState('')
+  const session = getSession()
 
-  const filtrados = useMemo(() => {
-    const termino = busqueda.trim().toLocaleLowerCase()
-    if (!termino) return usuarios
-    return usuarios.filter((usuario) =>
-      `${usuario.nombre} ${usuario.correo} ${usuario.rol} ${usuario.organizacion}`
-        .toLocaleLowerCase()
-        .includes(termino),
+  if (!session) {
+    return (
+      <p className="rounded-md border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">
+        La sesión expiró. Inicia sesión nuevamente para consultar tus permisos.
+      </p>
     )
-  }, [busqueda, usuarios])
+  }
 
-  const columnas: DataTableColumn<UsuarioPermiso>[] = [
+  const { usuario } = session
+  const columnas: DataTableColumn<OrganizacionSesion>[] = [
     {
-      id: 'usuario',
-      header: 'Usuario',
-      sortValue: (usuario) => usuario.nombre,
-      cell: (usuario) => (
-        <span className="flex flex-col">
-          <span className="font-medium">{usuario.nombre}</span>
-          <span className="text-xs text-muted-foreground">{usuario.correo}</span>
-        </span>
-      ),
+      id: 'organizacion',
+      header: 'Organización',
+      sortValue: (organizacion) => organizacion.nombre,
+      cell: (organizacion) => organizacion.nombre,
     },
     {
       id: 'rol',
       header: 'Rol',
-      sortValue: (usuario) => usuario.rol,
-      cell: (usuario) => <Badge tone="forest" size="sm">{usuario.rol}</Badge>,
-    },
-    {
-      id: 'organizacion',
-      header: 'Organización',
-      sortValue: (usuario) => usuario.organizacion,
-      cell: (usuario) => usuario.organizacion,
+      sortValue: (organizacion) => ROL_LABEL[organizacion.rol],
+      cell: (organizacion) => <Badge tone="forest" size="sm">{ROL_LABEL[organizacion.rol]}</Badge>,
     },
     {
       id: 'estado',
       header: 'Estado',
-      sortValue: (usuario) => (usuario.activo ? 'Activo' : 'Inactivo'),
-      cell: (usuario) => (
-        <Badge tone={usuario.activo ? 'leaf' : 'neutral'} dot size="sm">
-          {usuario.activo ? 'Activo' : 'Inactivo'}
-        </Badge>
-      ),
+      sortValue: (organizacion) => estadoOrganizacion[organizacion.estadoRevision],
+      cell: (organizacion) => estadoOrganizacion[organizacion.estadoRevision],
+    },
+    {
+      id: 'activa',
+      header: 'Sesión activa',
+      cell: (organizacion) =>
+        organizacion.idOrganizacion === usuario.idOrganizacion
+          ? <Badge tone="leaf" dot size="sm">Activa</Badge>
+          : '—',
     },
   ]
 
   return (
     <>
       <PageHeader
-        title="Usuarios y permisos"
-        description="Consulta los usuarios internos y los roles que pueden gestionar procesos de rehabilitación."
-        meta={<SampleDataBadge />}
-        actions={
-          <Button
-            onClick={() =>
-              toast({
-                title: 'Alta de usuario',
-                description: 'La pantalla de creación se conectará al servicio de usuarios.',
-                tone: 'info',
-              })
-            }
-          >
-            <Plus aria-hidden="true" /> Agregar usuario
-          </Button>
-        }
+        title="Mi acceso y permisos"
+        description="Consulta tu cuenta, tus roles y las organizaciones disponibles en esta sesión."
       />
+
+      <section className="mb-6 grid gap-4 sm:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Cuenta</CardTitle>
+            <CardDescription>Usuario autenticado actualmente.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="font-medium">{usuario.nombre}</p>
+            <p className="text-sm text-muted-foreground">{usuario.correo}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Roles globales</CardTitle>
+            <CardDescription>Permisos asociados a la cuenta en toda la plataforma.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {usuario.rolesGlobales.length > 0
+              ? usuario.rolesGlobales.map((rol) => (
+                  <Badge key={rol} tone="forest" size="sm">{ROL_LABEL[rol]}</Badge>
+                ))
+              : <span className="text-sm text-muted-foreground">Sin roles globales.</span>}
+          </CardContent>
+        </Card>
+      </section>
 
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Usuarios internos</CardTitle>
-            <CardDescription>{usuarios.length} usuarios registrados en los datos de demostración.</CardDescription>
-          </div>
-          <div className="relative w-full max-w-xs">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input
-              className="pl-9"
-              value={busqueda}
-              onChange={(event) => setBusqueda(event.target.value)}
-              placeholder="Buscar usuario o rol"
-              aria-label="Buscar usuario"
-            />
+            <CardTitle>Organizaciones y roles</CardTitle>
+            <CardDescription>
+              La API aún no ofrece gestión de altas o cambios de miembros desde esta pantalla.
+            </CardDescription>
           </div>
         </CardHeader>
         <CardContent>
           <DataTable
-            caption="Usuarios y permisos"
-            data={filtrados}
+            caption="Organizaciones y permisos de la cuenta"
+            data={usuario.organizaciones}
             columns={columnas}
-            getRowId={(usuario) => usuario.idUsuario}
-            emptyTitle="No se encontraron usuarios"
-            emptyDescription="Prueba con otro nombre, correo o rol."
+            getRowId={(organizacion) => organizacion.idOrganizacion}
+            emptyTitle="La cuenta no pertenece a organizaciones"
+            emptyDescription="Tu acceso actual es global o ciudadano."
           />
         </CardContent>
       </Card>

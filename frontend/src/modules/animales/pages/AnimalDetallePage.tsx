@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { ArrowLeft, Ban, Pencil } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { Badge } from '@/components/ui/badge'
@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { EmptyState } from '@/components/ui/empty-state'
 import { Notification } from '@/components/ui/notification'
 import { Skeleton } from '@/components/ui/skeleton'
-import { demoUser } from '@/services/demo/session'
+import type { UsuarioSesion } from '@/types/auth'
 import type { Rol } from '@/types/domain'
 import { AnimalFormModal } from '../components/animal-form-modal'
 import { AnularAnimalModal } from '../components/anular-animal-modal'
@@ -55,7 +55,7 @@ export default function AnimalDetallePage() {
   const idAnimal = Number(id)
   const idValido = Number.isInteger(idAnimal) && idAnimal > 0
 
-  const usuario = demoUser
+  const { user: usuario } = useOutletContext<{ user: UsuarioSesion }>()
   const idOrganizacion = usuario.idOrganizacion
   const puedeGestionar = ROLES_GESTION.includes(usuario.rol)
   const puedeAnular = ROLES_ANULACION.includes(usuario.rol)

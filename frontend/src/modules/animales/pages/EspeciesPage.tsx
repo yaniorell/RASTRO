@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { Ban, CheckCircle2, Pencil, Plus } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { Badge } from '@/components/ui/badge'
@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/hooks/use-toast'
-import { demoUser } from '@/services/demo/session'
+import type { UsuarioSesion } from '@/types/auth'
 import { ErrorAviso } from '../components/error-aviso'
 import { EspecieFormModal } from '../components/especie-form-modal'
 import { useApiData } from '../hooks/use-api-data'
@@ -31,7 +31,8 @@ const TODAS = '__todas__'
 
 /** Administración del catálogo global de especies (exclusivo PlatformAdmin). */
 export default function EspeciesPage() {
-  const esAdminPlataforma = demoUser.rol === 'administradorPlataforma'
+  const { user } = useOutletContext<{ user: UsuarioSesion }>()
+  const esAdminPlataforma = user.rol === 'administradorPlataforma'
 
   const [texto, setTexto] = useState('')
   const [busqueda, setBusqueda] = useState('')

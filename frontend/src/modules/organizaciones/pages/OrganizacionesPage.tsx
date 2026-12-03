@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { Settings2 } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Pagination } from '@/components/ui/pagination'
 import { SearchBar } from '@/components/ui/search-bar'
 import { Skeleton } from '@/components/ui/skeleton'
-import { demoUser } from '@/services/demo/session'
+import type { UsuarioSesion } from '@/types/auth'
 import { ErrorAviso } from '../components/error-aviso'
 import { OrganizacionCard } from '../components/organizacion-card'
 import { useApiData } from '../hooks/use-api-data'
@@ -41,7 +41,8 @@ export default function OrganizacionesPage() {
   )
 
   const totalPaginas = data ? Math.max(1, Math.ceil(data.total / data.tamanoPagina)) : 1
-  const esAdminOrg = demoUser.rol === 'administradorOrganizacion'
+  const { user } = useOutletContext<{ user: UsuarioSesion }>()
+  const esAdminOrg = user.rol === 'administradorOrganizacion'
 
   return (
     <>

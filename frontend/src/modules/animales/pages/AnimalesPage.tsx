@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { Ban, Eye, Pencil, Plus } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { Badge } from '@/components/ui/badge'
@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { demoUser } from '@/services/demo/session'
+import type { UsuarioSesion } from '@/types/auth'
 import type { Rol } from '@/types/domain'
 import { AnimalFormModal } from '../components/animal-form-modal'
 import { AnularAnimalModal } from '../components/anular-animal-modal'
@@ -54,7 +54,7 @@ const ROLES_ANULACION: Rol[] = [
 
 /** Listado principal de animales ingresados en la organización activa. */
 export default function AnimalesPage() {
-  const usuario = demoUser
+  const { user: usuario } = useOutletContext<{ user: UsuarioSesion }>()
   const idOrganizacion = usuario.idOrganizacion
   const puedeGestionar = ROLES_GESTION.includes(usuario.rol)
   const puedeAnular = ROLES_ANULACION.includes(usuario.rol)

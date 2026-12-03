@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { NavigationProgress } from '@/components/shared/navigation-progress'
 import { cn } from '@/utils/cn'
@@ -7,15 +7,33 @@ import { usePersistentState } from '@/hooks/use-persistent-state'
 import { Sidebar } from '@/components/layout/sidebar'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { Topbar } from '@/components/layout/topbar'
-import { demoNotifications, demoOrganizations, demoUser } from '@/services/demo/session'
+import { demoNotifications } from '@/services/demo/session'
+import { clearSession, getSession, updateActiveOrganization } from '@/services/auth/session'
 
 /** Esqueleto del sistema privado: sidebar + topbar + área de contenido. */
 export default function DashboardLayout() {
   const [collapsed, setCollapsed] = usePersistentState('rastro:sidebar-collapsed', false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [activeOrgId, setActiveOrgId] = useState(demoOrganizations[0].idOrganizacion)
+  const [session, setSession] = useState(getSession)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
+
+  if (!session) return <Navigate to="/login" replace />
+
+  function handleOrganizationChange(id: number) {
+    const currentSession = getSession()
+    if (!currentSession) {
+      navigate('/login', { replace: true })
+      return
+    }
+    setSession(updateActiveOrganization(currentSession, id))
+  }
+
+  function handleLogout() {
+    clearSession()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <div className="min-h-dvh bg-background">
@@ -30,9 +48,9 @@ export default function DashboardLayout() {
       <Sidebar
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
-        userRol={demoUser.rol}
+        userRol={session.usuario.rol}
       />
-      <MobileNav open={mobileOpen} onOpenChange={setMobileOpen} userRol={demoUser.rol} />
+      <MobileNav open={mobileOpen} onOpenChange={setMobileOpen} userRol={session.usuario.rol} />
 
       <div
         className={cn(
@@ -41,10 +59,11 @@ export default function DashboardLayout() {
         )}
       >
         <Topbar
-          user={demoUser}
-          organizations={demoOrganizations}
-          activeOrgId={activeOrgId}
-          onOrgChange={setActiveOrgId}
+          user={session.usuario}
+          organizations={session.usuario.organizaciones}
+          activeOrgId={session.usuario.idOrganizacion}
+          onOrgChange={handleOrganizationChange}
+          onLogout={handleLogout}
           notifications={demoNotifications}
           onOpenMobileNav={() => setMobileOpen(true)}
         />
@@ -57,7 +76,7 @@ export default function DashboardLayout() {
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
           >
-            <Outlet />
+            <Outlet context={{ user: session.usuario }} />
           </motion.div>
         </main>
       </div>

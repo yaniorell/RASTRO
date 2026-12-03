@@ -7,6 +7,8 @@
  * - La URL base sale de VITE_API_URL (archivo .env.local, ver .env.example).
  */
 
+import { clearSession, getSession } from '@/services/auth/session'
+
 const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000').replace(/\/$/, '')
 
 /** Error de la API con el código HTTP y el cuerpo devuelto (ProblemDetails de ASP.NET). */
@@ -28,6 +30,7 @@ interface RequestOptions {
   query?: Query
   body?: unknown
   signal?: AbortSignal
+  skipAuth?: boolean
 }
 
 function buildUrl(path: string, query?: Query) {
@@ -40,16 +43,30 @@ function buildUrl(path: string, query?: Query) {
   return url
 }
 
-/** Token de sesión. Lo implementará el módulo 5 (roles y permisos); hoy no hay autenticación. */
-function getAuthToken(): string | null {
-  return null
+function getAuthToken(session = getSession()): string | null {
+  return session?.accessToken ?? null
 }
 
-async function request<T>(method: string, path: string, { query, body, signal }: RequestOptions = {}): Promise<T> {
+function handleUnauthorized() {
+  clearSession()
+  if (window.location.pathname !== '/login') {
+    window.location.assign('/login')
+  }
+}
+
+async function request<T>(
+  method: string,
+  path: string,
+  { query, body, signal, skipAuth }: RequestOptions = {},
+): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  const token = getAuthToken()
+  const session = skipAuth ? null : getSession()
+  const token = getAuthToken(session)
   if (token) headers.Authorization = `Bearer ${token}`
+  if (session?.usuario.idOrganizacion) {
+    headers['X-Organization-Id'] = String(session.usuario.idOrganizacion)
+  }
 
   const res = await fetch(buildUrl(path, query), {
     method,
@@ -59,9 +76,17 @@ async function request<T>(method: string, path: string, { query, body, signal }:
   })
 
   const text = await res.text()
-  const data: unknown = text ? JSON.parse(text) : undefined
+  let data: unknown
+  if (text) {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      data = text
+    }
+  }
 
   if (!res.ok) {
+    if (res.status === 401) handleUnauthorized()
     const detail =
       (data as { title?: string; detail?: string } | undefined)?.detail ??
       (data as { title?: string } | undefined)?.title ??

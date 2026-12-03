@@ -1,4 +1,5 @@
 using Rastro.API.Shared.Interfaces;
+using Rastro.API.Modules.Rehabilitation.Services;
 
 namespace Rastro.API.Modules.Rehabilitation;
 
@@ -10,6 +11,6 @@ public sealed class RehabilitationModule : IModuleInstaller
 {
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
-        // Module services will be registered here by the Rehabilitation owner.
+        services.AddScoped<IRehabilitationService, RehabilitationService>();
     }
 }

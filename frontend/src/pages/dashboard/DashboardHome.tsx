@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/shared/page-header'
 import { SampleDataBadge } from '@/components/shared/sample-data-badge'
-import { demoUser } from '@/services/demo/session'
+import { useOutletContext } from 'react-router-dom'
+import type { UsuarioSesion } from '@/types/auth'
 import { ActivityChart } from './home/activity-chart'
 import { AnimalsUnderCare } from './home/animals-under-care'
 import { KpiCards } from './home/kpi-cards'
@@ -15,7 +16,8 @@ function greeting() {
 
 /** Panel general de demostración. Cada bloque vive en ./home/ y usará su servicio real más adelante. */
 export default function DashboardHome() {
-  const firstName = demoUser.nombre.split(' ')[0]
+  const { user } = useOutletContext<{ user: UsuarioSesion }>()
+  const firstName = user.nombre.split(' ')[0]
   return (
     <>
       <PageHeader
