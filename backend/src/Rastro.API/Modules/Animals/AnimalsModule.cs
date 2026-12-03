@@ -1,3 +1,4 @@
+using Rastro.API.Modules.Animals.Services;
 using Rastro.API.Shared.Interfaces;
 
 namespace Rastro.API.Modules.Animals;
@@ -10,6 +11,9 @@ public sealed class AnimalsModule : IModuleInstaller
 {
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
-        // Module services will be registered here by the Animals owner.
+        services.AddScoped<ISpeciesStore, EfSpeciesStore>();
+        services.AddScoped<ISpeciesService, SpeciesService>();
+        services.AddScoped<IAnimalsStore, EfAnimalsStore>();
+        services.AddScoped<IAnimalsService, AnimalsService>();
     }
 }
