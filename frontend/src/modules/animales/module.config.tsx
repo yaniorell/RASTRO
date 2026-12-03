@@ -1,4 +1,4 @@
-import { PawPrint } from 'lucide-react'
+import { Leaf, PawPrint } from 'lucide-react'
 import type { ModuleDefinition } from '@/types/module'
 
 /*
@@ -20,12 +20,31 @@ const animalesModule: ModuleDefinition = {
       title: 'Animales',
       component: () => import('./pages/AnimalesPage'),
     },
+    {
+      // Ruta estática antes de ':id' para que React Router la priorice.
+      path: 'especies',
+      title: 'Catálogo de especies',
+      component: () => import('./pages/EspeciesPage'),
+    },
+    {
+      path: ':id',
+      title: 'Ficha del animal',
+      component: () => import('./pages/AnimalDetallePage'),
+    },
   ],
   nav: [
     {
       label: 'Animales',
       to: '/dashboard/animales',
       icon: PawPrint,
+      roles: ['administradorPlataforma', 'administradorOrganizacion', 'veterinario', 'cuidador'],
+    },
+    {
+      label: 'Catálogo de especies',
+      to: '/dashboard/animales/especies',
+      icon: Leaf,
+      roles: ['administradorPlataforma'],
+      group: 'sistema',
     },
   ],
 }

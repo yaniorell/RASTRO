@@ -334,6 +334,198 @@ namespace Rastro.API.Infrastructure.Persistence.Migrations
                     b.ToTable("OrganizationMembers", (string)null);
                 });
 
+            modelBuilder.Entity("Rastro.API.Modules.Animals.Entities.Animal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("AdmissionDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("AdmissionOrigin")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ApproximateAge")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("GeneralStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("InternalCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsVoided")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RescueDescription")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Sex")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("SpeciesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("VoidedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("VoidedByUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SpeciesId");
+
+                    b.HasIndex("VoidedByUserId");
+
+                    b.HasIndex("OrganizationId", "GeneralStatus");
+
+                    b.HasIndex("OrganizationId", "InternalCode")
+                        .IsUnique()
+                        .HasFilter("[InternalCode] IS NOT NULL");
+
+                    b.HasIndex("OrganizationId", "SpeciesId");
+
+                    b.ToTable("Animals", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Animals_GeneralStatus", "[GeneralStatus] IN ('bajo_gestion', 'en_rehabilitacion', 'liberado', 'trasladado', 'permanente', 'fallecido')");
+
+                            t.HasCheckConstraint("CK_Animals_Sex", "[Sex] IN ('macho', 'hembra', 'desconocido')");
+
+                            t.HasCheckConstraint("CK_Animals_Void", "([IsVoided] = 0 AND [VoidReason] IS NULL AND [VoidedAtUtc] IS NULL AND [VoidedByUserId] IS NULL) OR ([IsVoided] = 1 AND [VoidReason] IS NOT NULL AND [VoidedAtUtc] IS NOT NULL AND [VoidedByUserId] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Rastro.API.Modules.Animals.Entities.AnimalHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnimalId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChangedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("EventDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("NewStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("AnimalId", "EventDateUtc");
+
+                    b.ToTable("AnimalHistories", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AnimalHistories_EventType", "[EventType] IN ('status_change', 'general_event')");
+
+                            t.HasCheckConstraint("CK_AnimalHistories_StatusChange", "([EventType] = 'general_event' AND [PreviousStatus] IS NULL AND [NewStatus] IS NULL) OR ([EventType] = 'status_change' AND ([PreviousStatus] IS NULL OR ([PreviousStatus] IN ('bajo_gestion', 'en_rehabilitacion', 'liberado', 'trasladado', 'permanente', 'fallecido') AND [PreviousStatus] <> [NewStatus])) AND [NewStatus] IN ('bajo_gestion', 'en_rehabilitacion', 'liberado', 'trasladado', 'permanente', 'fallecido'))");
+                        });
+                });
+
+            modelBuilder.Entity("Rastro.API.Modules.Animals.Entities.Species", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CommonName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("ScientificName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommonName")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("ScientificName")
+                        .IsUnique()
+                        .HasFilter("[ScientificName] IS NOT NULL");
+
+                    b.ToTable("Species", (string)null);
+                });
+
             modelBuilder.Entity("Rastro.API.Modules.Organizations.Entities.Campaign", b =>
                 {
                     b.Property<int>("Id")
@@ -655,6 +847,44 @@ namespace Rastro.API.Infrastructure.Persistence.Migrations
                     b.Navigation("Organization");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Rastro.API.Modules.Animals.Entities.Animal", b =>
+                {
+                    b.HasOne("Rastro.API.Infrastructure.Identity.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Rastro.API.Modules.Animals.Entities.Species", "Species")
+                        .WithMany()
+                        .HasForeignKey("SpeciesId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Rastro.API.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("VoidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Species");
+                });
+
+            modelBuilder.Entity("Rastro.API.Modules.Animals.Entities.AnimalHistory", b =>
+                {
+                    b.HasOne("Rastro.API.Modules.Animals.Entities.Animal", "Animal")
+                        .WithMany()
+                        .HasForeignKey("AnimalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Rastro.API.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Animal");
                 });
 
             modelBuilder.Entity("Rastro.API.Modules.Organizations.Entities.Campaign", b =>
