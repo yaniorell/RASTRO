@@ -1,14 +1,51 @@
 import { apiClient } from '@/services/apiClient'
+import { getSession } from '@/services/auth/session'
 import type { Paginado } from '@/types/domain'
-import type { ReporteCiudadano } from '../types/ciudadanos.types'
+import type {
+  EvidenciaReporte,
+  PerfilCiudadano,
+  ReporteCiudadanoDetalle,
+  ReporteCiudadanoResumen,
+  SolicitudParticipacion,
+} from '../types/ciudadanos.types'
 
-/*
- * Servicio del módulo Ciudadanos y participación: única puerta hacia la API para este módulo.
- * Rutas provisionales; ajústalas al controlador real de ASP.NET Core.
- */
+const base = '/api/v1/citizens/me'
+
 export const ciudadanosService = {
-  listar: (params?: { pagina?: number; busqueda?: string }) =>
-    apiClient.get<Paginado<ReporteCiudadano>>('/api/reportes', { query: params }),
+  obtenerPerfil: () => apiClient.get<PerfilCiudadano>(`${base}/profile`),
 
-  obtener: (id: number) => apiClient.get<ReporteCiudadano>(`/api/reportes/${id}`),
+  actualizarPerfil: (body: Partial<PerfilCiudadano>) =>
+    apiClient.put<PerfilCiudadano>(`${base}/profile`, body),
+
+  listarReportes: (params?: { pagina?: number; tamanoPagina?: number; estado?: string; busqueda?: string }) =>
+    apiClient.get<Paginado<ReporteCiudadanoResumen>>(`${base}/reports`, { query: params }),
+
+  obtenerReporte: (idReporte: number) =>
+    apiClient.get<ReporteCiudadanoDetalle>(`${base}/reports/${idReporte}`),
+
+  crearReporte: (body: Record<string, unknown>) =>
+    apiClient.post<ReporteCiudadanoDetalle>(`${base}/reports`, body),
+
+  subirEvidencia: async (idReporte: number, file: File, caption?: string) => {
+    const session = getSession()
+    const form = new FormData()
+    form.append('file', file)
+    if (caption) form.append('caption', caption)
+
+    const baseUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000').replace(/\/$/, '')
+    const response = await fetch(`${baseUrl}${base}/reports/${idReporte}/evidences`, {
+      method: 'POST',
+      headers: session?.accessToken ? { Authorization: `Bearer ${session.accessToken}` } : {},
+      body: form,
+    })
+
+    if (!response.ok) throw new Error(await response.text())
+    return (await response.json()) as EvidenciaReporte
+  },
+
+  listarParticipaciones: (params?: { pagina?: number; tamanoPagina?: number; estado?: string }) =>
+    apiClient.get<Paginado<SolicitudParticipacion>>(`${base}/participations`, { query: params }),
+
+  crearParticipacion: (body: Record<string, unknown>) =>
+    apiClient.post<SolicitudParticipacion>(`${base}/participations`, body),
 }
